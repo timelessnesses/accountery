@@ -44,7 +44,8 @@ export const handle: Handle = async ({ event, resolve: resolveRequest }) => {
 				console.error('JWT verification failed:', error);
 			}
 		}
-	} else if (refresh_token) {
+	}
+	if (!event.locals.user && refresh_token) {
 		await refreshToken(event, env, refresh_token);
 	}
 	console.log(event.locals.user);
