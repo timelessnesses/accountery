@@ -52,6 +52,7 @@ RESEND_API_KEY=
 - `PUBLIC_ORGANIZATION_DOMAIN`: The domain name of the organization or a suffix to the email addresses of the students (Required) (Example: [6910310259@tsu.ac.th] will have `tsu.ac.th` as the domain name, this will help Google Identity Services to narrow the account selection to only the students of the organization)
 - `SLIP_OK_API_ENDPOINT`: The URL of the SlipOK API endpoint (Optional)
 - `SLIP_OK_API_KEY`: The API key for the SlipOK API (Optional)
+- `SLIPOK_ENABLED`: Set to `true` to enable SlipOK slip verification. When unset or set to anything else, the admin "Verify slip" action skips the SlipOK API (and the PromptPay recipient, amount, and duplicate checks that depend on it) and only confirms that the transaction ID matches the requested transaction, returning `automaticallyApproved: false` so approval stays manual.
 - `AUTHENTICATION_METHOD`: How server would identify user logging in using either JSON Web Token (JWT) or session token (SESSION). Trade off is for JWT you can't revoke the key, and role reflection will not be updated until next login, for SESSION it's extra database hops but you can revoke the key and role reflection will be updated immediately. Default is JWT.
 - `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`: Web Push keys for subscribed devices.
 - `RESEND_API_KEY`: Resend API key for notification emails sent from `accountery@timelessnesses.me`. This sender's domain must be verified in Resend.
@@ -62,7 +63,7 @@ This app uses Google OAuth2 (Google Sign-In or GSI) for authentication. You need
 
 ### SlipOK API setup
 
-This app uses the [SlipOK API](https://slipok.com/api) for checking slip images. You need to set the `SLIP_OK_API_ENDPOINT` and `SLIP_OK_API_KEY` environment variables to the URL of the SlipOK API endpoint and the API key, respectively.
+This app uses the [SlipOK API](https://slipok.com/api) for checking slip images. You need to set the `SLIP_OK_API_ENDPOINT` and `SLIP_OK_API_KEY` environment variables to the URL of the SlipOK API endpoint and the API key, respectively, and set `SLIPOK_ENABLED=true` (also as a Worker variable/secret in production) to turn verification on. Without it, the admin "Verify slip" action only confirms the transaction ID matches and leaves approval to manual review.
 
 ### Student ID whitelisting
 
