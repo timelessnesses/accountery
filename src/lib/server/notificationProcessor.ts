@@ -156,21 +156,22 @@ export async function processNotification(
 				.bind(...params)
 				.all<{ email: string }>();
 			const resend = dependencies.resend();
+			const emails = []
 			for (const recipient of recipients.results) {
-				try {
-					const { error } = await resend.emails.send(
+					emails.push(
 						{
 							from: 'automated@accounting.timelessnesses.me',
 							to: recipient.email,
 							subject: notification.data.title,
 							text: notification.data.body
 						},
-						{ idempotencyKey: `notification-${id}-${recipient.email}` }
 					);
-					if (error) throw new Error(error.message);
-				} catch (err) {
-					failures.push(err);
-				}
+			}
+			try {
+				const a = await resend.batch.send(emails, { idempotencyKey: id});
+				if (a.error) throw new Error(a.error.message);
+			} catch (err) { 
+				throw new Error(`Failed to send email notifications: ${err}`, { cause: err });
 			}
 		}
 	}
