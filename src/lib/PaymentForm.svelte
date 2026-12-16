@@ -24,7 +24,7 @@
 	const target = $derived(selectedWeek?.status === 'exempt' ? nextDue : (selectedWeek ?? nextDue));
 
 	// Prefill amount with what's needed to clear the next due / selected week.
-	onMount(() => {
+	$effect(() => {
 		if (target && amount === null) {
 			amount = target.remaining;
 		}
@@ -43,6 +43,7 @@
 	}
 
 	function clearProof() {
+		console.log('Clearing proof');
 		proof = undefined;
 		proofName = '';
 	}
@@ -69,15 +70,24 @@
 			const result = (await response.json()) as { automaticallyApproved?: boolean };
 			automaticallyApproved = result.automaticallyApproved === true;
 
-			amount = null;
+			amount = 0;
 			note = 'Paying Obligation';
 			clearProof();
 			justSaved = true;
-			setTimeout(() => (justSaved = false), 2500);
+			setTimeout(resetForm, 2500);
 			await invalidateAll();
 		} finally {
 			submitting = false;
 		}
+	}
+	
+	function resetForm() {
+		// amount = null;
+		note = 'Paying Obligation';
+		clearProof();
+		justSaved = false;
+		automaticallyApproved = false;
+		proof = undefined;
 	}
 </script>
 
@@ -146,7 +156,7 @@
 
 			<div class="flex min-w-0 flex-col gap-1.5 max-[480px]:col-span-2 max-[480px]:gap-1 max-[340px]:gap-0.5">
 				<span class="text-xs font-medium text-muted-foreground">Proof of payment</span>
-				{#if proof}
+				{#if proof !== undefined}
 					<div class="flex items-center gap-3 rounded-lg border border-border bg-muted p-2">
 						<button
 							type="button"

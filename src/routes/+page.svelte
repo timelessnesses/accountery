@@ -6,6 +6,7 @@
 	import AppHeader from '$lib/AppHeader.svelte';
 	import { currency, formatWeekRange, type AllocatedWeek } from '$lib/payments.svelte';
 	import { page } from '$app/state';
+
 	const shareMessages: Record<string, string> = {
 		submitted: 'Payment submitted using the amount from your slip. It is awaiting review.',
 		approved: 'Payment submitted and approved using your verified slip.',
@@ -56,6 +57,10 @@
 	);
 	const totalOwed = $derived(data.obligations.reduce((sum, ob) => sum + ob.amount, 0));
 </script>
+
+<svelte:head>
+	<title>Accountery</title>
+</svelte:head>
 
 <div class="flex h-full min-h-0 flex-col bg-background">
 	<!-- Header -->
