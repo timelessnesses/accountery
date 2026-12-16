@@ -6,6 +6,7 @@ import { error, json } from '@sveltejs/kit';
 import path from 'path';
 import { getPromptPayTarget } from '$lib/server/promptpayQrCreator';
 import { verifySlipRecipient } from '$lib/server/slipVerification';
+import { qrImageToData } from '$lib/slipOKAPI.js';
 
 export const POST = async ({ locals, params, platform }) => {
 	if (!locals.user) {
@@ -35,27 +36,7 @@ export const POST = async ({ locals, params, platform }) => {
 	// SlipOK is opt-in: without SLIPOK_ENABLED=true in the environment, skip the SlipOK
 	// bank check entirely and only confirm that the transaction is the one requested.
 	// The response keeps the same shape the admin UI expects for a failed verification.
-	if (env.SLIPOK_ENABLED !== 'true') {
-		const verification: SlipVerification = {
-			configured: false,
-			recipientTypeMatches: false,
-			recipientValueMatches: false,
-			recipientValueMasked: false,
-			amountMatches: false,
-			duplicateSlip: false,
-			allChecksPassed: false
-		};
-		const transactionIdMatches = transaction.id === transactionId;
-		return json({
-			success: false,
-			message: transactionIdMatches
-				? `SlipOK verification is disabled. Transaction #${transaction.id} matches the requested ID; review the slip image and approve or reject manually.`
-				: 'Verified transaction does not match the requested transaction ID.',
-			verification,
-			automaticallyApproved: false
-		});
-	}
-
+	
 	const recipient = await getPromptPayTarget(accountingDatabase);
 	if (!recipient)
 		error(409, 'Configure the receiving PromptPay QR in Admin → PromptPay before verifying slips.');
@@ -70,6 +51,38 @@ export const POST = async ({ locals, params, platform }) => {
 	if (!platform?.env.CloudflareImageManipulator5000)
 		error(503, 'Cloudflare Image Manipulator is not configured.');
 	let result;
+	if (env.SLIPOK_ENABLED !== 'true') {
+		const verification: SlipVerification = {
+			configured: false,
+			recipientTypeMatches: false,
+			recipientValueMatches: false,
+			recipientValueMasked: false,
+			amountMatches: false,
+			duplicateSlip: false,
+			allChecksPassed: false
+		};
+		const transactionId = qrImageToData(await slipObject.arrayBuffer(), platform?.env.CloudflareImageManipulator5000);
+		if (transactionId) {
+			const matches = await accountingDatabase
+				.prepare('SELECT id FROM slip_image_ref_id WHERE slip_serial_number = ?')
+				.bind(transactionId)
+				.first<{ transaction_id: number }>();
+				return json({
+					success: false,
+					message: matches
+						? `SlipOK verification is disabled. Transaction #${transaction.id} matches the requested ID; review the slip image and approve or reject manually.`
+						: 'Verified transaction does not match the requested transaction ID.',
+					verification,
+					automaticallyApproved: false
+				});
+		}
+		return json({
+			success: false,
+			message: "SlipOK verification is disabled and can't fallback to QR code verification. Review the slip image and approve or reject manually.",
+			verification,
+			automaticallyApproved: false
+		});
+	}
 	try {
 		result = await checkAndCacheSlip(
 			accountingDatabase,

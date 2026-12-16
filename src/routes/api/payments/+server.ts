@@ -37,7 +37,7 @@ export const POST = async ({ locals, platform, request }) => {
 	const imageBytes = dataUrlToBytes(body.proof);
 	if (imageBytes.length > 10 * 1024 * 1024)
 		return json({ error: 'Image must be at most 10 MB.' }, { status: 413 });
-	return json(await submitPayment(env!, locals.user.email, amount, body.note, imageBytes));
+	return json(await submitPayment(env!, platform?.ctx, locals.user.email, amount, body.note, imageBytes));
 };
 
 function dataUrlToBytes(dataUrl: string): Uint8Array {

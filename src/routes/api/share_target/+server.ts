@@ -57,6 +57,7 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
 	try {
 		result = await submitPayment(
 			env,
+			platform?.ctx,
 			locals.user.email,
 			amount,
 			'Payment shared from slip',

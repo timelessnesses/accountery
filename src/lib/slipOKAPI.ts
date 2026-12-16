@@ -1,5 +1,5 @@
 import { env } from '$env/dynamic/private';
-import jsQR from 'jsqr';
+import jsQR, { type QRCode } from 'jsqr';
 
 type BankInfoObject = {
 	displayName: string;
@@ -107,18 +107,7 @@ export async function checkSlip({
 	const body = new FormData();
 	// log:true also enforces the receiving account configured in SlipOK's LIFF.
 	// Our receiving account is configured in transfer_promptpay instead.
-	const streamable = new Blob([slipImage]).stream();
-	const info = await imageBinding.info(streamable);
-	if (!('width' in info && 'height' in info)) {
-		throw new Error('Failed to retrieve image dimensions from SlipOK API.');
-	}
-	const streamable2 = new Blob([slipImage]).stream();
-	const pixels = await imageBinding.input(streamable2).output({ format: 'rgba' });
-	const data = jsQR(
-		new Uint8ClampedArray(await new Response(await pixels.image()).arrayBuffer()),
-		info.width,
-		info.height
-	);
+	const data = await qrImageToData(slipImage, imageBinding);
 	if (!data) {
 		throw new Error('Failed to decode QR code from the provided slip image.');
 	}
@@ -136,4 +125,20 @@ export async function checkSlip({
 	if (!a.ok) throw new Error(`SlipOK returned HTTP ${a.status}\n${await a.text()}`);
 	const response = await a.json<SlipOkResponse>();
 	return response;
+}
+
+export async function qrImageToData(image: ArrayBuffer, imageBinding: ImagesBinding): Promise<QRCode | null> { 
+		const streamable = new Blob([image]).stream();
+	const info = await imageBinding.info(streamable);
+	if (!('width' in info && 'height' in info)) {
+		throw new Error('Failed to retrieve image dimensions from SlipOK API.');
+	}
+	const streamable2 = new Blob([image]).stream();
+	const pixels = await imageBinding.input(streamable2).output({ format: 'rgba' });
+	const data = jsQR(
+		new Uint8ClampedArray(await new Response(await pixels.image()).arrayBuffer()),
+		info.width,
+		info.height
+	);
+	return data;
 }

@@ -54,6 +54,7 @@ export const actions: Actions = {
 			return fail(413, { ok: false, message: 'The slip must be at most 10 MB.' });
 		const result = await submitPayment(
 			env,
+			platform?.ctx,
 			target.email,
 			amount,
 			note,
