@@ -17,7 +17,8 @@ export async function submitPayment(
 		| 'AccountingReceipts'
 		| 'NotificationQueue'
 		| 'CloudflareImageManipulator5000'
-	>,
+		>,
+	ctx: ExecutionContext
 	email: string,
 	amount: number,
 	note: string,

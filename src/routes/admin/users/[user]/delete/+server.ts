@@ -1,3 +1,4 @@
+import { auditLogStatement } from '$lib/server/auditLog.js';
 import { json } from '@sveltejs/kit';
 
 export const POST = async ({ params, platform, locals }) => {
@@ -30,7 +31,7 @@ export const POST = async ({ params, platform, locals }) => {
 			await env?.AccountingDatabase.prepare('DELETE FROM users WHERE email = ?')
 				.bind(userEmail)
 				.run();
-		await env?.AccountingDatabase.prepare(
+		/* await env?.AccountingDatabase.prepare(
 			'INSERT INTO logs (email, action, timestamp) VALUES (?, ?, ?)'
 		)
 			.bind(
@@ -38,13 +39,18 @@ export const POST = async ({ params, platform, locals }) => {
 				`Admin ${locals.user.email} deleted user with email: ${userEmail}`,
 				Math.floor(Date.now() / 1000)
 			)
-			.run();
+			.run(); */
+		auditLogStatement(env?.AccountingDatabase, {
+			email: locals.user.email,
+			action: `Admin ${locals.user.email} deleted user with email: ${userEmail}`,
+			targets: [{ type: 'user', email: userEmail }]
+		}, platform?.ctx);
 		return json({ ok: true });
 	} catch {
 		await env?.AccountingDatabase.prepare(`UPDATE users SET deleted_at = ? WHERE email = ?`)
 			.bind(Math.floor(Date.now() / 1000), userEmail)
 			.run();
-		await env?.AccountingDatabase.prepare(
+		/* await env?.AccountingDatabase.prepare(
 			'INSERT INTO logs (email, action, timestamp) VALUES (?, ?, ?)'
 		)
 			.bind(
@@ -52,7 +58,12 @@ export const POST = async ({ params, platform, locals }) => {
 				`Admin ${locals.user.email} marked user with email: ${userEmail} as deleted`,
 				Math.floor(Date.now() / 1000)
 			)
-			.run();
+			.run(); */
+		auditLogStatement(env?.AccountingDatabase, {
+			email: locals.user.email,
+			action: `Admin ${locals.user.email} marked user with email: ${userEmail} as deleted`,
+			targets: [{ type: 'user', email: userEmail }]
+		}, platform?.ctx);
 		return json({ ok: true });
 	}
 };
