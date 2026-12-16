@@ -41,7 +41,7 @@
 </script>
 
 <svelte:head>
-	<title>Public payment summary · Weekly Payments</title>
+	<title>Public payment summary · Accountery</title>
 	<meta name="robots" content="noindex, noarchive" />
 </svelte:head>
 
@@ -60,10 +60,12 @@
 						class="size-7"
 						fill="none"
 						stroke="currentColor"
-						stroke-width="1.8"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
 					>
 						<rect x="3" y="4" width="18" height="18" rx="2" />
-						<path d="M3 10h18M8 2v4m8-4v4M7 14h4m-4 4h8" />
+						<path d="M3 10h18M8 2v4m8-4v4" />
 					</svg>
 				</div>
 				<div>

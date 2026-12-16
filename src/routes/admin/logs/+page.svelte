@@ -8,6 +8,7 @@
 	import * as Table from '$lib/components/ui/table';
 	import type { PageProps } from './$types';
 	import { logTargetLink } from '$lib/logTargets';
+	import ArrowUpRight from '@tabler/icons-svelte/icons/arrow-up-right';
 	let { data }: PageProps = $props();
 	let search = $derived(data.filters.search);
 	let searchTimeout: ReturnType<typeof setTimeout> | undefined;
@@ -158,12 +159,12 @@
 					<p class="whitespace-pre-wrap [overflow-wrap:anywhere]">{log.action}</p>
 					{#if log.links.length}
 						<div class="mt-2 flex flex-wrap gap-1.5" aria-label="Affected records">
-							{#each log.links as target}
+							{#each log.links as target (JSON.stringify(target))}
 								{@const link = logTargetLink(target, log.id)}
 								<a class="audit-target-link" href={resolve(link.href)}
 									><span class="min-w-0 [overflow-wrap:anywhere]">{link.label}</span><span
 										class="shrink-0"
-										aria-hidden="true">↗</span
+										aria-hidden="true"><ArrowUpRight class="size-3" /></span
 									></a
 								>
 							{/each}

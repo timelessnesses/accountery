@@ -240,7 +240,7 @@
 <main class="admin-page">
 	<AdminPageHeader
 		title="Obligations"
-		description={`${weeks.length} obligations ? ${data.totalStudents} students`}
+		description={`${weeks.length} obligations · ${data.totalStudents} students`}
 	>
 		<div class="flex flex-wrap gap-2">
 			<div

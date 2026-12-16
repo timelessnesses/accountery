@@ -72,7 +72,7 @@
 <main class="admin-page">
 	<AdminPageHeader
 		title="PromptPay"
-		description="Import your receiving QR once. Payment codes use the payer?s amount, and slip checks use this saved recipient."
+		description="Import your receiving QR once. Payment codes use the payer’s amount, and slip checks use this saved recipient."
 	/>
 	<section
 		class="rounded-xl border border-border bg-card p-5! sm:p-6!"

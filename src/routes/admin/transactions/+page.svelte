@@ -136,7 +136,7 @@
 <main class="admin-page">
 	<AdminPageHeader
 		title="Transactions"
-		description={`${filteredTransactions.length} shown ? ${transactions.length} total transactions`}
+		description={`${filteredTransactions.length} shown · ${transactions.length} total transactions`}
 	>
 		<label class="space-y-1 text-sm">
 			<span class="font-medium text-muted-foreground">Transaction date</span>

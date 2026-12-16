@@ -59,7 +59,7 @@
 </script>
 
 <svelte:head>
-	<title>Accountery</title>
+	<title>My payments · Accountery</title>
 </svelte:head>
 
 <div class="flex h-full min-h-0 flex-col bg-background">

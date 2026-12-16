@@ -4,6 +4,10 @@
 	import { currency } from '$lib/payments.svelte';
 	import Sun from '@tabler/icons-svelte/icons/sun';
 	import Moon from '@tabler/icons-svelte/icons/moon';
+	import UserCircle from '@tabler/icons-svelte/icons/user-circle';
+	import ChevronDown from '@tabler/icons-svelte/icons/chevron-down';
+	import ArrowRight from '@tabler/icons-svelte/icons/arrow-right';
+	import Logout from '@tabler/icons-svelte/icons/logout';
 	import NotificationSubscription from '$lib/NotificationSubscription.svelte';
 	import { unregisterServiceWorker } from '$lib/notification';
 	let {
@@ -92,8 +96,6 @@
 					class="flex h-15 w-15 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground max-[480px]:h-10 max-[480px]:w-10"
 				>
 					<svg
-						width="100"
-						height="100"
 						class="size-10 max-[480px]:size-7"
 						viewBox="0 0 24 24"
 						fill="none"
@@ -129,24 +131,12 @@
 			<div class="relative sm:hidden">
 				<button
 					onclick={() => (accountMenuOpen = !accountMenuOpen)}
-					class="flex h-10 w-10 items-center justify-center rounded-2xl border border-border bg-card text-muted-foreground shadow-sm transition hover:bg-muted max-[480px]:h-9 max-[480px]:w-9"
+					class="flex h-10 w-10 items-center justify-center rounded-2xl border border-border bg-card text-muted-foreground shadow-sm transition hover:bg-muted aria-expanded:bg-muted aria-expanded:text-foreground max-[480px]:h-9 max-[480px]:w-9"
 					aria-expanded={accountMenuOpen}
 					aria-haspopup="menu"
 					aria-label="Open account menu"
 				>
-					<svg
-						class="size-5 transition-transform {accountMenuOpen ? 'rotate-180' : ''}"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						aria-hidden="true"
-					>
-						<path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Z" />
-						<path d="M4 20a8 8 0 0 1 16 0" />
-					</svg>
+					<UserCircle class="size-5" />
 				</button>
 				{#if accountMenuOpen}
 					<div
@@ -160,7 +150,7 @@
 						</div>
 						<button
 							onclick={toggleTheme}
-							class="mt-2 flex w-full items-center justify-between rounded-2xl px-3 py-2 text-left text-sm font-medium text-destructive transition hover:bg-muted disabled:cursor-wait disabled:opacity-60"
+							class="mt-2 flex w-full items-center justify-between rounded-2xl px-3 py-2 text-left text-sm font-medium transition hover:bg-muted disabled:cursor-wait disabled:opacity-60"
 						>
 							<span>Change Theme</span>
 							{#if theme === 'dark'}
@@ -175,45 +165,20 @@
 								accountMenuOpen = false;
 								void goto(resolve(admin ? '/' : '/admin'));
 							}}
-							class="mt-2 flex w-full items-center justify-between rounded-2xl px-3 py-2 text-left text-sm font-medium text-destructive disabled:cursor-wait disabled:opacity-60 transition hover:bg-muted"
+							class="mt-2 flex w-full items-center justify-between rounded-2xl px-3 py-2 text-left text-sm font-medium transition hover:bg-muted disabled:cursor-wait disabled:opacity-60"
 							style={adminDisabled ? 'display: none;' : ''}
 							disabled={adminDisabled}
 						>
 							<span>{admin ? 'My payments' : 'Administrator Access'}</span>
-							<svg
-								class="size-4"
-								viewBox="0 0 24 24"
-								fill="none"
-								stroke="currentColor"
-								stroke-width="2"
-								stroke-linecap="round"
-								stroke-linejoin="round"
-								aria-hidden="true"
-							>
-								<path d="M5 12h14" />
-								<path d="m12 5 7 7-7 7" />
-							</svg>
+							<ArrowRight class="size-4" />
 						</button>
 						<button
 							onclick={handleLogout}
 							disabled={signingOut}
-							class="mt-2 flex w-full items-center justify-between rounded-2xl px-3 py-2 text-left text-sm font-medium text-destructive disabled:cursor-wait disabled:opacity-60 transition hover:bg-muted"
+							class="mt-2 flex w-full items-center justify-between rounded-2xl px-3 py-2 text-left text-sm font-medium text-destructive transition hover:bg-muted disabled:cursor-wait disabled:opacity-60"
 						>
 							<span>{signingOut ? 'Logging out...' : 'Logout'}</span>
-							<svg
-								class="size-4"
-								viewBox="0 0 24 24"
-								fill="none"
-								stroke="currentColor"
-								stroke-width="2"
-								stroke-linecap="round"
-								stroke-linejoin="round"
-								aria-hidden="true"
-							>
-								<path d="M10 17l5-5-5-5" />
-								<path d="M15 12H3" />
-								<path d="M21 3v18" />
-							</svg>
+							<Logout class="size-4" />
 						</button>
 					</div>
 				{/if}
@@ -224,7 +189,7 @@
 				<div class="text-right">
 					{#if totalPaid < totalOwed}
 						<p class="text-xl text-muted-foreground">Net Balance</p>
-						<p class="text-sm font-bold text-red-500">{currency.format(totalPaid - totalOwed)}</p>
+						<p class="text-sm font-bold text-danger">{currency.format(totalPaid - totalOwed)}</p>
 					{:else}
 						<p class="text-xl text-muted-foreground">Net Balance</p>
 						<p class="text-sm font-bold text-success">{currency.format(totalPaid - totalOwed)}</p>
@@ -245,7 +210,7 @@
 			<div class="relative">
 				<button
 					onclick={() => (accountMenuOpen = !accountMenuOpen)}
-					class="hidden items-center gap-2 rounded-2xl border border-border bg-card px-3 py-2 text-left shadow-sm transition hover:bg-muted sm:flex"
+					class="hidden items-center gap-2 rounded-2xl border border-border bg-card px-3 py-2 text-left shadow-sm transition hover:bg-muted aria-expanded:bg-muted aria-expanded:text-foreground sm:flex"
 					aria-expanded={accountMenuOpen}
 					aria-haspopup="menu"
 				>
@@ -254,35 +219,25 @@
 							{userFirstName}
 						</p>
 					</div>
-					<svg
+					<ChevronDown
 						class="size-4 shrink-0 text-muted-foreground transition-transform {accountMenuOpen
 							? 'rotate-180'
 							: ''}"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						aria-hidden="true"
-					>
-						<path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Z" />
-						<path d="M4 20a8 8 0 0 1 16 0" />
-					</svg>
+					/>
 				</button>
 				{#if accountMenuOpen}
 					<div
 						class="absolute right-0 z-20 mt-2 w-64 rounded-3xl border border-border bg-card p-2 shadow-xl"
 					>
 						<div class="rounded-2xl bg-muted px-3 py-2 text-center">
-							<p class="truncate text-base font-semibold text-card-foreground">
+							<p class="m-0 truncate text-base font-semibold text-card-foreground">
 								{user?.name}
 							</p>
-							<p class="truncate text-xs text-muted-foreground">{user?.email}</p>
+							<p class="m-0 truncate text-xs text-muted-foreground">{user?.email}</p>
 						</div>
 						<button
 							onclick={toggleTheme}
-							class="mt-2 flex w-full items-center justify-between rounded-2xl px-3 py-2 text-left text-sm font-medium text-destructive transition hover:bg-muted disabled:cursor-wait disabled:opacity-60"
+							class="mt-2 flex w-full items-center justify-between rounded-2xl px-3 py-2 text-left text-sm font-medium transition hover:bg-muted disabled:cursor-wait disabled:opacity-60"
 						>
 							<span>Change Theme</span>
 							{#if theme === 'dark'}
@@ -297,24 +252,12 @@
 								accountMenuOpen = false;
 								void goto(resolve(admin ? '/' : '/admin'));
 							}}
-							class="mt-2 flex w-full items-center justify-between rounded-2xl px-3 py-2 text-left text-sm font-medium transition hover:bg-muted"
+							class="mt-2 flex w-full items-center justify-between rounded-2xl px-3 py-2 text-left text-sm font-medium transition hover:bg-muted disabled:cursor-wait disabled:opacity-60"
 							style={adminDisabled ? 'display: none;' : ''}
 							disabled={adminDisabled}
 						>
 							<span>{admin ? 'My payments' : 'Administrator Access'}</span>
-							<svg
-								class="size-4"
-								viewBox="0 0 24 24"
-								fill="none"
-								stroke="currentColor"
-								stroke-width="2"
-								stroke-linecap="round"
-								stroke-linejoin="round"
-								aria-hidden="true"
-							>
-								<path d="M5 12h14" />
-								<path d="m12 5 7 7-7 7" />
-							</svg>
+							<ArrowRight class="size-4" />
 						</button>
 						<button
 							onclick={handleLogout}
@@ -322,20 +265,7 @@
 							class="mt-2 flex w-full items-center justify-between rounded-2xl px-3 py-2 text-left text-sm font-medium text-destructive transition hover:bg-muted disabled:cursor-wait disabled:opacity-60"
 						>
 							<span>{signingOut ? 'Logging out...' : 'Logout'}</span>
-							<svg
-								class="size-4"
-								viewBox="0 0 24 24"
-								fill="none"
-								stroke="currentColor"
-								stroke-width="2"
-								stroke-linecap="round"
-								stroke-linejoin="round"
-								aria-hidden="true"
-							>
-								<path d="M10 17l5-5-5-5" />
-								<path d="M15 12H3" />
-								<path d="M21 3v18" />
-							</svg>
+							<Logout class="size-4" />
 						</button>
 					</div>
 				{/if}
@@ -357,7 +287,7 @@
 					</p>
 					{#if totalPaid < totalOwed}
 						<p
-							class="text-xs font-bold leading-tight text-red-500 max-[480px]:text-[11px]"
+							class="text-xs font-bold leading-tight text-danger max-[480px]:text-[11px]"
 							style="margin-bottom: 0 !important;"
 						>
 							{currency.format(totalPaid - totalOwed)}
