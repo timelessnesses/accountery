@@ -65,7 +65,7 @@ export const POST = async ({ locals, params, platform }) => {
 		if (transactionId) {
 			const matches = await accountingDatabase
 				.prepare('SELECT id FROM slip_image_ref_id WHERE slip_serial_number = ?')
-				.bind(transactionId)
+				.bind([transactionId])
 				.first<{ transaction_id: number }>();
 				return json({
 					success: false,
