@@ -76,7 +76,7 @@ export const POST = async ({ locals, params, platform }) => {
 				return json({
 					success: true,
 					message: matches && matches.transaction_id !== transaction.id
-						? `SlipOK verification is disabled. Transaction #${transaction.id} matches the requested ID; review the slip image and approve or reject manually.`
+						? `SlipOK verification is disabled. Transaction #${transaction.id} matches the requested ID; review the slip image and approve or reject manually.\nRequested transaction ID: ${transaction.id}, SlipOK QR code transaction ID: ${matches.transaction_id}, Slip Scanned Serial Number: ${transactionId.data}, Slip Detected in db: ${matches.transaction_id}`
 						: 'Verified transaction does not match the requested transaction ID.',
 					verification,
 					automaticallyApproved: false
