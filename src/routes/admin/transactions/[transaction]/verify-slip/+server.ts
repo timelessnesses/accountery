@@ -61,11 +61,11 @@ export const POST = async ({ locals, params, platform }) => {
 			duplicateSlip: false,
 			allChecksPassed: false
 		};
-		const transactionId = qrImageToData(await slipObject.arrayBuffer(), platform?.env.CloudflareImageManipulator5000);
+		const transactionId = await qrImageToData(await slipObject.arrayBuffer(), platform?.env.CloudflareImageManipulator5000);
 		if (transactionId) {
 			const matches = await accountingDatabase
 				.prepare('SELECT id FROM slip_image_ref_id WHERE slip_serial_number = ?')
-				.bind([transactionId])
+				.bind([transactionId.data])
 				.first<{ transaction_id: number }>();
 				return json({
 					success: false,
