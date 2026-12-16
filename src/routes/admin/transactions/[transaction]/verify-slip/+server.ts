@@ -64,9 +64,15 @@ export const POST = async ({ locals, params, platform }) => {
 		const transactionId = await qrImageToData(await slipObject.arrayBuffer(), platform?.env.CloudflareImageManipulator5000);
 		if (transactionId) {
 			const matches = await accountingDatabase
-				.prepare('SELECT id FROM slip_image_ref_id WHERE slip_serial_number = ?')
-				.bind([transactionId.data])
+				.prepare('SELECT transaction_id FROM slip_image_ref_id WHERE slip_serial_number = ?')
+				.bind(transactionId.data)
 				.first<{ transaction_id: number }>();
+			if (!matches) {
+				await accountingDatabase
+					.prepare('INSERT INTO slip_image_ref_id (slip_serial_number, transaction_id) VALUES (?, ?)')
+					.bind(transactionId.data, transaction.id)
+					.run();
+			}
 				return json({
 					success: false,
 					message: matches

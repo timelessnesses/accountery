@@ -61,25 +61,18 @@
 	"images": {
 		"binding": "CloudflareImageManipulator5000"
 	},
-	
+
 	"observability": {
-    "enabled": true,
-    "head_sampling_rate": 1,
-    "redact_query_string": false,
-    "logs": {
-      "enabled": true,
-      "head_sampling_rate": 1,
-      "invocation_logs": true,
-      "persist": true
-    },
-    "traces": {
-      "enabled": true,
-      "head_sampling_rate": 1,
-      "persist": true
-    },
-    "issue_detection": {
-      "enabled": true
-    }
+		"enabled": true,
+		"logs": {
+			"enabled": true,
+		},
+		"traces": {
+			"enabled": true,
+		},
+		"issue_detection": {
+			"enabled": true
+		}
 	},
 	"kv_namespaces": [
 		{
