@@ -24,3 +24,20 @@ Sentry.init({
 });
 
 export const handleError = Sentry.handleErrorWithSentry();
+
+const token = document.cookie
+    .split('; ')
+    .find((cookie) => cookie.startsWith('session='))
+    ?.split('=')[1];
+
+if (token) {
+    const payload = JSON.parse(
+        atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))
+    );
+
+    Sentry.setUser({
+		role: payload.role,
+		email: payload.email,
+		name: payload.name
+	});
+}
