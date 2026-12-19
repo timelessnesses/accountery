@@ -13,6 +13,12 @@ import type { User } from '$lib/types/AccountingDatabaseTypes';
 
 const publicRoutes = ['/login', '/login/__data.json', '/api/auth/google-jwt', '/api/auth/logout'];
 export const handle: Handle = sequence(
+	Sentry.initCloudflareSentryHandle({
+		dsn: 'https://2037a96608a3173376dbf3b8df7aa08d@o1362606.ingest.us.sentry.io/4512627240271872',
+		integrations: [
+			Sentry.extraErrorDataIntegration(),
+		]
+	}),
 	Sentry.sentryHandle(),
 	async ({ event, resolve: resolveRequest }) => {
 		Sentry.setUser(event.locals.user ?? { email: 'anonymous' });
