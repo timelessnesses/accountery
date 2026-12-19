@@ -1,5 +1,7 @@
 import * as Sentry from '@sentry/sveltekit';
 
+const forceReplay = new URLSearchParams(location.search).get('force-replay') === 'true';
+
 Sentry.init({
 	dsn: 'https://2037a96608a3173376dbf3b8df7aa08d@o1362606.ingest.us.sentry.io/4512627240271872',
 
@@ -17,7 +19,7 @@ Sentry.init({
 	],
 
 	tracesSampleRate: 1.0,
-	replaysSessionSampleRate: 0.1,
+	replaysSessionSampleRate: forceReplay ? 1.0 : 0.1,
 	replaysOnErrorSampleRate: 1.0
 });
 
