@@ -27,7 +27,7 @@ export const handleError = Sentry.handleErrorWithSentry();
 
 const token = document.cookie
     .split('; ')
-    .find((cookie) => cookie.startsWith('session='))
+    .find((cookie) => cookie.startsWith('token='))
     ?.split('=')[1];
 
 if (token) {
