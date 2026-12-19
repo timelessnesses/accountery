@@ -14,7 +14,8 @@ export default defineConfig({
 	plugins: [
 		sentrySvelteKit({
 			org: 'timelessnesses-stupid-stuff',
-			project: 'accountery'
+			project: 'accountery',
+			authToken: process.env.SENTRY_AUTH_TOKEN,
 		}),
 		sveltekit(),
 		tailwindcss()
