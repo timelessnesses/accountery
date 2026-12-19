@@ -30,3 +30,6 @@ transactions.csv
 /legals
 # Security audit output
 /security-audit-output
+
+# Sentry Config File
+.env.sentry-build-plugin

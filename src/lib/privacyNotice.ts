@@ -1,7 +1,7 @@
 import { base } from '$app/paths';
 
-export const PRIVACY_NOTICE_VERSION = 3;
-export const PRIVACY_NOTICE_LABEL = '1.3';
+export const PRIVACY_NOTICE_VERSION = 4;
+export const PRIVACY_NOTICE_LABEL = '1.4';
 
 export function safeNoticeReturnTo(value: unknown, appBase = base) {
 	const fallback = `${appBase}/`;

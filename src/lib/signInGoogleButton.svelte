@@ -3,6 +3,7 @@
 	import { onMount } from 'svelte';
 	import { env } from '$env/dynamic/public';
 	let loginError = $state('');
+	const { redirectTo }: { redirectTo: string } = $props();
 	function handleLoginRequest(response: { credential: string }) {
 		loginError = '';
 		fetch(resolve('/api/auth/google-jwt'), {
@@ -25,8 +26,8 @@
 						result?.message ?? result?.error ?? 'Failed to sign in with Google. Please try again.'
 					);
 				}
-				const result = (await r.json()) as { redirectTo?: string };
-				window.location.href = result.redirectTo ?? resolve('/');
+				// const result = (await r.json()) as { redirectTo?: string };
+				window.location.href = redirectTo ?? resolve('/');
 			})
 			.catch((err) => {
 				console.error('Error during Google sign-in:', err);

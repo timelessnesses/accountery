@@ -4,14 +4,16 @@
 	import SignInGoogleButton from '$lib/signInGoogleButton.svelte';
 	import { resolve } from '$app/paths';
 	import type { PageProps } from './$types';
+	import { page } from '$app/state';
 	const { data }: PageProps = $props();
+	const stuff = $derived(page.url.searchParams.get('next') ?? '/');
 </script>
 
 <main>
 	<h1 style="margin-bottom: 5rem;">
 		Please sign in with your Google account to continue. (Thaksin University Google accounts only)
 	</h1>
-	<SignInGoogleButton />
+	<SignInGoogleButton redirectTo = {stuff} />
 	{#if data.publicObligationsEnabled}
 		<a
 			href={resolve('/obligations-owed')}

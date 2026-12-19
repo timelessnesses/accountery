@@ -53,10 +53,15 @@
 		if (!amount || amount <= 0) return;
 		submitting = true;
 		try {
+			const form = new FormData();
+			form.append('amount', amount.toString());
+			form.append('note', note.trim());
+			const rawBase64 = proof?.split(',')[1];
+			const bytes = Uint8Array.from(atob(rawBase64 ?? ''), c => c.charCodeAt(0));
+			form.append('proof', new Blob([bytes], { type: 'image/png' }));
 			const response = await fetch(resolve('/api/payments'), {
 				method: 'POST',
-				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({ amount, note: note.trim() || undefined, proof })
+				body: form
 			});
 
 			if (!response.ok) {
@@ -72,11 +77,11 @@
 
 			amount = 0;
 			note = 'Paying Obligation';
-			clearProof();
 			justSaved = true;
 			setTimeout(resetForm, 2500);
 			await invalidateAll();
 		} finally {
+			clearProof();
 			submitting = false;
 		}
 	}

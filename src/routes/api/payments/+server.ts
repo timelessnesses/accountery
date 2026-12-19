@@ -10,13 +10,9 @@ export const POST = async ({ locals, platform, request }) => {
 		return json({ error: 'Unauthorized' }, { status: 401 });
 	}
 
-	const body = (await request.json().catch(() => null)) as {
-		amount?: number;
-		note?: string;
-		proof?: Base64URLString;
-	} | null;
+	const body = (await request.formData().catch(() => null));
 	if (!body) return json({ error: 'Invalid payment' }, { status: 400 });
-	const amount = Number(body.amount);
+	const amount = Number(body.get('amount'));
 	try {
 		validateAmount(amount);
 	} catch {
@@ -26,21 +22,21 @@ export const POST = async ({ locals, platform, request }) => {
 	if (
 		!Number.isFinite(amount) ||
 		amount <= 0 ||
-		typeof body.note !== 'string' ||
-		!body.note.trim() ||
-		typeof body.proof !== 'string' ||
-		!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(body.proof)
+		!body.get('note') ||
+		!body.get('proof')
 	) {
 		return json({ error: 'Invalid amount' }, { status: 400 });
 	}
 
-	const imageBytes = dataUrlToBytes(body.proof);
-	if (imageBytes.length > 10 * 1024 * 1024)
+	const imageBytes = body.get('proof') as File | null;
+	if (!imageBytes || !(imageBytes instanceof File)) {
+		return json({ error: 'Invalid proof' }, { status: 400 });
+	}
+	
+	if (!['image/png', 'image/jpeg', 'image/webp'].includes(imageBytes.type)) {
+		return json({ error: 'Invalid proof format' }, { status: 400 });
+	}
+	if (imageBytes.size > 10 * 1024 * 1024)
 		return json({ error: 'Image must be at most 10 MB.' }, { status: 413 });
-	return json(await submitPayment(env!, platform?.ctx, locals.user.email, amount, body.note, imageBytes));
+	return json(await submitPayment(env!, platform?.ctx, locals.user.email, amount, body.get('note'), imageBytes));
 };
-
-function dataUrlToBytes(dataUrl: string): Uint8Array {
-	const bytes = Buffer.from(dataUrl.split(',')[1], 'base64');
-	return new Uint8Array(bytes);
-}

@@ -58,6 +58,7 @@
 		"@fullcalendar/daygrid": "^6.1.21",
 		"@fullcalendar/interaction": "^6.1.21",
 		"@joshthomas/sveltekit-adapter-cloudflare": "^0.2.1",
+		"@sentry/sveltekit": "^11.28.0",
 		"@tailwindcss/vite": "^4.3.1",
 		"crc": "^4.3.2",
 		"google-auth-library": "^10.7.0",
