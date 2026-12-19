@@ -7,19 +7,14 @@
 	"name": "accounting",
 	"main": ".svelte-kit/cloudflare/_worker.js",
 	"compatibility_date": "2026-06-21",
-	"compatibility_flags": [
-		"nodejs_compat",
-		"nodejs_als"
-	],
+	"compatibility_flags": ["nodejs_compat", "nodejs_als"],
 	"assets": {
 		"binding": "ASSETS",
 		"directory": ".svelte-kit/cloudflare"
 	},
 	"upload_source_maps": true,
 	"triggers": {
-		"crons": [
-			"0 * * * *"
-		]
+		"crons": ["0 * * * *"]
 	},
 	"d1_databases": [
 		{
@@ -65,10 +60,10 @@
 	"observability": {
 		"enabled": true,
 		"logs": {
-			"enabled": true,
+			"enabled": true
 		},
 		"traces": {
-			"enabled": true,
+			"enabled": true
 		},
 		"issue_detection": {
 			"enabled": true
@@ -78,7 +73,7 @@
 		{
 			"binding": "AccounteryCaching",
 			"id": "e6f5424583d74d0c852a01a82392c537"
-	}
+		}
 	]
 	/* 
 	"durable_objects": {

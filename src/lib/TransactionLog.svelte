@@ -102,17 +102,19 @@
 								{p.approved}
 							</span>
 						</div>
-							<p class="m-0 truncate text-xs text-muted-foreground">
-								{formatDate(p.date.toISOString())}
-							</p>
+						<p class="m-0 truncate text-xs text-muted-foreground">
+							{formatDate(p.date.toISOString())}
+						</p>
 						{#if p.description}
-								<p class="m-0 truncate text-xs text-muted-foreground/80">{p.description}</p>
+							<p class="m-0 truncate text-xs text-muted-foreground/80">{p.description}</p>
 						{/if}
-							{#if p.approved === 'rejected' && p.reject_reason}<p class="m-0 mt-1 text-xs text-danger">
+						{#if p.approved === 'rejected' && p.reject_reason}<p
+								class="m-0 mt-1 text-xs text-danger"
+							>
 								Reason: {p.reject_reason}
 							</p>{/if}
 						{#if p.approved === 'voided' && p.void_reason}<p
-									class="m-0 mt-1 text-xs text-muted-foreground"
+								class="m-0 mt-1 text-xs text-muted-foreground"
 							>
 								Void reason: {p.void_reason}
 							</p>{/if}

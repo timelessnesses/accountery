@@ -8,7 +8,7 @@ export function auditLogStatement(
 		targets?: LogTarget[];
 		actorType?: 'user' | 'application';
 		changedOnly?: boolean;
-	},
+	}
 ): D1PreparedStatement;
 
 export function auditLogStatement(

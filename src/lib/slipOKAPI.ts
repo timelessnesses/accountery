@@ -127,8 +127,11 @@ export async function checkSlip({
 	return response;
 }
 
-export async function qrImageToData(image: ArrayBuffer, imageBinding: ImagesBinding): Promise<QRCode | null> { 
-		const streamable = new Blob([image]).stream();
+export async function qrImageToData(
+	image: ArrayBuffer,
+	imageBinding: ImagesBinding
+): Promise<QRCode | null> {
+	const streamable = new Blob([image]).stream();
 	const info = await imageBinding.info(streamable);
 	if (!('width' in info && 'height' in info)) {
 		throw new Error('Failed to retrieve image dimensions from SlipOK API.');

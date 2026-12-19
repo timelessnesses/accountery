@@ -16,7 +16,7 @@ export const GET = async ({ params, platform, locals }) => {
 		return new Response('Unauthorized', { status: 401 });
 	}
 	const file = await platform?.env.AccountingReceipts.get(params.file);
-		/* platform?.env.AccountingDatabase.prepare(
+	/* platform?.env.AccountingDatabase.prepare(
 			'INSERT INTO logs (email, action, timestamp) VALUES (?, ?, ?)'
 		)
 			.bind(
@@ -25,12 +25,16 @@ export const GET = async ({ params, platform, locals }) => {
 				Math.floor(Date.now() / 1000)
 			)
 			.run() */
-	auditLogStatement(platform?.env.AccountingDatabase, {
-		email: locals.user?.email ?? 'unknown',
-		action: `User ${locals.user?.email} requested payment slip image with key: ${params.file} And is the file exist: ${(file !== null)}`,
-		targets: [{ type: 'transaction', id: target_user_slip.id }],
-		actorType: 'user'
-	}, platform?.ctx);
+	auditLogStatement(
+		platform?.env.AccountingDatabase,
+		{
+			email: locals.user?.email ?? 'unknown',
+			action: `User ${locals.user?.email} requested payment slip image with key: ${params.file} And is the file exist: ${file !== null}`,
+			targets: [{ type: 'transaction', id: target_user_slip.id }],
+			actorType: 'user'
+		},
+		platform?.ctx
+	);
 	return new Response(file?.body ?? null, {
 		headers: {
 			'Content-Type': 'image/webp',

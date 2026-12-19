@@ -10,7 +10,8 @@ import type { RequestHandler } from './$types';
 export const POST: RequestHandler = async ({ request, locals, platform }) => {
 	if (!locals.user) error(401, 'Sign in before sharing a payment slip.');
 	const fail = (code: string): never => redirect(303, resolve('/') + '?share=' + code);
-	if (!platform?.env.SLIPOK_ENABLED || platform.env.SLIPOK_ENABLED !== 'true') return fail('not-configured');
+	if (!platform?.env.SLIPOK_ENABLED || platform.env.SLIPOK_ENABLED !== 'true')
+		return fail('not-configured');
 	const form = await request.formData().catch(() => null);
 	const files = form?.getAll('file');
 	const file = files?.[0];

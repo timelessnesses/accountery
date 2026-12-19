@@ -17,7 +17,7 @@ export async function submitPayment(
 		| 'AccountingReceipts'
 		| 'NotificationQueue'
 		| 'CloudflareImageManipulator5000'
-		>,
+	>,
 	ctx: ExecutionContext,
 	email: string,
 	amount: number,
@@ -28,9 +28,11 @@ export async function submitPayment(
 ) {
 	const db = env.AccountingDatabase;
 	const key = crypto.randomUUID();
-	const webpified = await env.CloudflareImageManipulator5000.input(new Blob([image]).stream()).output({
-		format: "image/webp",
-	}).then((output) => output.response().arrayBuffer());
+	const webpified = await env.CloudflareImageManipulator5000.input(new Blob([image]).stream())
+		.output({
+			format: 'image/webp'
+		})
+		.then((output) => output.response().arrayBuffer());
 	await env.AccountingReceipts.put(key, webpified);
 	let transactionId: number;
 	try {

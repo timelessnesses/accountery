@@ -13,7 +13,7 @@
 	<h1 style="margin-bottom: 5rem;">
 		Please sign in with your Google account to continue. (Thaksin University Google accounts only)
 	</h1>
-	<SignInGoogleButton redirectTo = {stuff} />
+	<SignInGoogleButton redirectTo={stuff} />
 	{#if data.publicObligationsEnabled}
 		<a
 			href={resolve('/obligations-owed')}

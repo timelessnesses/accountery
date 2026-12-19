@@ -74,11 +74,15 @@ export const POST = async ({ request, locals, platform }) => {
 			Math.floor(Date.now() / 1000)
 		)
 		.run(); */
-	auditLogStatement(platform?.env.AccountingDatabase, {
-		email: admin.email,
-		action: `Admin ${admin.email} imported ${importedCount} students`,
-		targets: body.students.map((student) => ({ type: 'user', email: student.id }))
-	}, platform?.ctx);
+	auditLogStatement(
+		platform?.env.AccountingDatabase,
+		{
+			email: admin.email,
+			action: `Admin ${admin.email} imported ${importedCount} students`,
+			targets: body.students.map((student) => ({ type: 'user', email: student.id }))
+		},
+		platform?.ctx
+	);
 
 	return new Response(
 		JSON.stringify({

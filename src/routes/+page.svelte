@@ -80,7 +80,9 @@
 			</p>
 		</div>
 	{/if}
-	<main class="mx-auto flex w-full min-h-0 min-w-0 max-w-7xl flex-1 gap-6 overflow-hidden p-2 max-[480px]:p-1 max-[639px]:overflow-y-auto sm:gap-6 sm:p-4 sm:px-6 sm:py-6">
+	<main
+		class="mx-auto flex w-full min-h-0 min-w-0 max-w-7xl flex-1 gap-6 overflow-hidden p-2 max-[480px]:p-1 max-[639px]:overflow-y-auto sm:gap-6 sm:p-4 sm:px-6 sm:py-6"
+	>
 		<!-- Transaction log (left of calendar on wide screens, History tab on mobile) -->
 		<aside
 			class="min-h-0 w-full shrink-0 lg:block lg:w-[240px] {mobilePanel === 'history'
@@ -102,8 +104,13 @@
 			>
 				{#each ['paid', 'partial', 'unpaid', 'waiting_approval', 'exempt'] as const as s (s)}
 					<div class="flex items-center gap-1.5 max-[480px]:gap-0.5">
-						<span class="h-2.5 w-2.5 shrink-0 rounded-full {statusMeta[s].dot} max-[480px]:h-2 max-[480px]:w-2"></span>
-						<span class="text-xs text-muted-foreground max-[480px]:text-[9px]">{statusMeta[s].label}</span>
+						<span
+							class="h-2.5 w-2.5 shrink-0 rounded-full {statusMeta[s]
+								.dot} max-[480px]:h-2 max-[480px]:w-2"
+						></span>
+						<span class="text-xs text-muted-foreground max-[480px]:text-[9px]"
+							>{statusMeta[s].label}</span
+						>
 					</div>
 				{/each}
 			</div>
@@ -115,13 +122,16 @@
 
 		<!-- Payment panel -->
 		<aside
-			class="min-h-0 w-full flex-col overflow-y-auto overscroll-contain lg:w-[360px] lg:shrink-0 {mobilePanel === 'pay'
+			class="min-h-0 w-full flex-col overflow-y-auto overscroll-contain lg:w-[360px] lg:shrink-0 {mobilePanel ===
+			'pay'
 				? 'flex'
 				: 'hidden'} lg:flex"
 		>
 			{#if selectedWeek}
 				{@const meta = statusMeta[selectedWeek.status]}
-				<div class="mb-4 rounded-xl border border-border bg-card p-4 max-[480px]:mb-1 max-[480px]:p-2">
+				<div
+					class="mb-4 rounded-xl border border-border bg-card p-4 max-[480px]:mb-1 max-[480px]:p-2"
+				>
 					<div class="flex items-center justify-between">
 						<p class="text-xs font-medium text-muted-foreground">Selected obligation</p>
 						<button

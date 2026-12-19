@@ -16,11 +16,11 @@ export const handle: Handle = sequence(
 	Sentry.sentryHandle(),
 	async ({ event, resolve: resolveRequest }) => {
 		Sentry.setUser(event.locals.user ?? { email: 'anonymous' });
-		Sentry.setContext("request", {
+		Sentry.setContext('request', {
 			method: event.request.method,
 			url: event.url.href,
 			headers: Object.fromEntries(event.request.headers.entries())
-		})
+		});
 		const path = event.url.pathname.slice(base.length);
 		if (
 			['/privacy', '/privacy/', '/privacy/__data.json'].includes(path) &&

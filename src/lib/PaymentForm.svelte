@@ -57,7 +57,7 @@
 			form.append('amount', amount.toString());
 			form.append('note', note.trim());
 			const rawBase64 = proof?.split(',')[1];
-			const bytes = Uint8Array.from(atob(rawBase64 ?? ''), c => c.charCodeAt(0));
+			const bytes = Uint8Array.from(atob(rawBase64 ?? ''), (c) => c.charCodeAt(0));
 			form.append('proof', new Blob([bytes], { type: 'image/png' }));
 			const response = await fetch(resolve('/api/payments'), {
 				method: 'POST',
@@ -85,7 +85,7 @@
 			submitting = false;
 		}
 	}
-	
+
 	function resetForm() {
 		// amount = null;
 		note = 'Paying Obligation';
@@ -107,7 +107,9 @@
 		</div>
 	{/if}
 	<!-- QR -->
-	<div class="flex min-h-0 flex-1 flex-col rounded-xl border border-border bg-card p-3 max-[480px]:min-h-[120px]! max-[480px]:shrink-0 max-[480px]:p-2!">
+	<div
+		class="flex min-h-0 flex-1 flex-col rounded-xl border border-border bg-card p-3 max-[480px]:min-h-[120px]! max-[480px]:shrink-0 max-[480px]:p-2!"
+	>
 		<div class="flex items-center justify-between">
 			<h3 class="m-0! text-sm! font-semibold text-card-foreground">Scan to pay</h3>
 			{#if target}
@@ -116,16 +118,23 @@
 				</span>
 			{/if}
 		</div>
-		<div class="qr-area mt-3 flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-2 max-[480px]:mt-1! max-[480px]:min-h-[84px] max-[480px]:gap-1!">
+		<div
+			class="qr-area mt-3 flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-2 max-[480px]:mt-1! max-[480px]:min-h-[84px] max-[480px]:gap-1!"
+		>
 			<PromptPayQr {amount} />
 		</div>
 	</div>
 
 	<!-- Submit proof -->
-	<form class="rounded-xl border border-border bg-card p-3 max-[480px]:p-2! max-[340px]:p-1!" onsubmit={submit}>
+	<form
+		class="rounded-xl border border-border bg-card p-3 max-[480px]:p-2! max-[340px]:p-1!"
+		onsubmit={submit}
+	>
 		<h3 class="m-0! text-sm! font-semibold text-card-foreground">Record a payment</h3>
 
-		<div class="mt-3 flex flex-col gap-3 max-[480px]:mt-1.5! max-[480px]:grid max-[480px]:grid-cols-2 max-[480px]:gap-1.5! max-[340px]:mt-1! max-[340px]:gap-1!">
+		<div
+			class="mt-3 flex flex-col gap-3 max-[480px]:mt-1.5! max-[480px]:grid max-[480px]:grid-cols-2 max-[480px]:gap-1.5! max-[340px]:mt-1! max-[340px]:gap-1!"
+		>
 			<label class="flex min-w-0 flex-col gap-1.5 max-[480px]:gap-1 max-[340px]:gap-0.5">
 				<span class="text-xs font-medium text-muted-foreground">Amount</span>
 				<div class="relative">
@@ -159,7 +168,9 @@
 				/>
 			</label>
 
-			<div class="flex min-w-0 flex-col gap-1.5 max-[480px]:col-span-2 max-[480px]:gap-1 max-[340px]:gap-0.5">
+			<div
+				class="flex min-w-0 flex-col gap-1.5 max-[480px]:col-span-2 max-[480px]:gap-1 max-[340px]:gap-0.5"
+			>
 				<span class="text-xs font-medium text-muted-foreground">Proof of payment</span>
 				{#if proof !== undefined}
 					<div class="flex items-center gap-3 rounded-lg border border-border bg-muted p-2">
@@ -211,7 +222,9 @@
 				</p>
 			{/if}
 			{#if isAutomaticSlipCheckOn}
-				<p class="text-center text-[10px] leading-tight font-medium text-success max-[480px]:col-span-3">
+				<p
+					class="text-center text-[10px] leading-tight font-medium text-success max-[480px]:col-span-3"
+				>
 					Your bank slip will be forwarded to SlipOK for automatic verification. Please read the
 					privacy policy and notice for details on how your data will be processed.
 				</p>

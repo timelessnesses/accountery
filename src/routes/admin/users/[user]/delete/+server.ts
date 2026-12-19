@@ -40,11 +40,15 @@ export const POST = async ({ params, platform, locals }) => {
 				Math.floor(Date.now() / 1000)
 			)
 			.run(); */
-		auditLogStatement(env?.AccountingDatabase, {
-			email: locals.user.email,
-			action: `Admin ${locals.user.email} deleted user with email: ${userEmail}`,
-			targets: [{ type: 'user', email: userEmail }]
-		}, platform?.ctx);
+		auditLogStatement(
+			env?.AccountingDatabase,
+			{
+				email: locals.user.email,
+				action: `Admin ${locals.user.email} deleted user with email: ${userEmail}`,
+				targets: [{ type: 'user', email: userEmail }]
+			},
+			platform?.ctx
+		);
 		return json({ ok: true });
 	} catch {
 		await env?.AccountingDatabase.prepare(`UPDATE users SET deleted_at = ? WHERE email = ?`)
@@ -59,11 +63,15 @@ export const POST = async ({ params, platform, locals }) => {
 				Math.floor(Date.now() / 1000)
 			)
 			.run(); */
-		auditLogStatement(env?.AccountingDatabase, {
-			email: locals.user.email,
-			action: `Admin ${locals.user.email} marked user with email: ${userEmail} as deleted`,
-			targets: [{ type: 'user', email: userEmail }]
-		}, platform?.ctx);
+		auditLogStatement(
+			env?.AccountingDatabase,
+			{
+				email: locals.user.email,
+				action: `Admin ${locals.user.email} marked user with email: ${userEmail} as deleted`,
+				targets: [{ type: 'user', email: userEmail }]
+			},
+			platform?.ctx
+		);
 		return json({ ok: true });
 	}
 };

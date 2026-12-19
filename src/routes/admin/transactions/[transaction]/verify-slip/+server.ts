@@ -36,7 +36,7 @@ export const POST = async ({ locals, params, platform }) => {
 	// SlipOK is opt-in: without SLIPOK_ENABLED=true in the environment, skip the SlipOK
 	// bank check entirely and only confirm that the transaction is the one requested.
 	// The response keeps the same shape the admin UI expects for a failed verification.
-	
+
 	const recipient = await getPromptPayTarget(accountingDatabase);
 	if (!recipient)
 		error(409, 'Configure the receiving PromptPay QR in Admin → PromptPay before verifying slips.');
@@ -61,7 +61,10 @@ export const POST = async ({ locals, params, platform }) => {
 			duplicateSlip: false,
 			allChecksPassed: false
 		};
-		const transactionId = await qrImageToData(await slipObject.arrayBuffer(), platform?.env.CloudflareImageManipulator5000);
+		const transactionId = await qrImageToData(
+			await slipObject.arrayBuffer(),
+			platform?.env.CloudflareImageManipulator5000
+		);
 		if (transactionId) {
 			const matches = await accountingDatabase
 				.prepare('SELECT transaction_id FROM slip_image_ref_id WHERE slip_serial_number = ?')
@@ -69,22 +72,26 @@ export const POST = async ({ locals, params, platform }) => {
 				.first<{ transaction_id: number }>();
 			if (!matches) {
 				await accountingDatabase
-					.prepare('INSERT INTO slip_image_ref_id (slip_serial_number, transaction_id) VALUES (?, ?)')
+					.prepare(
+						'INSERT INTO slip_image_ref_id (slip_serial_number, transaction_id) VALUES (?, ?)'
+					)
 					.bind(transactionId.data, transaction.id)
 					.run();
 			}
-				return json({
-					success: false,
-					message: matches && matches.transaction_id !== transaction.id
+			return json({
+				success: false,
+				message:
+					matches && matches.transaction_id !== transaction.id
 						? `SlipOK verification is disabled. Transaction #${transaction.id} matches the requested ID; review the slip image and approve or reject manually.\nRequested transaction ID: ${transaction.id}, SlipOK QR code transaction ID: ${matches.transaction_id}, Slip Scanned Serial Number: ${transactionId.data}, Slip Detected in db: ${matches.transaction_id}`
 						: 'Verified transaction does not match the requested transaction ID.',
-					verification,
-					automaticallyApproved: false
-				});
+				verification,
+				automaticallyApproved: false
+			});
 		}
 		return json({
 			success: false,
-			message: "SlipOK verification is disabled and can't fallback to QR code verification. Review the slip image and approve or reject manually.",
+			message:
+				"SlipOK verification is disabled and can't fallback to QR code verification. Review the slip image and approve or reject manually.",
 			verification,
 			automaticallyApproved: false
 		});

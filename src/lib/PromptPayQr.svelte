@@ -22,7 +22,8 @@
 			const size = Math.min(availableWidth, availableHeight, 320);
 			qrSize = Math.max(50, Math.floor(size));
 		};
-		const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : undefined;
+		const observer =
+			typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : undefined;
 		observer?.observe(root);
 		if (!observer) window.addEventListener('resize', measure);
 		measure();
@@ -134,14 +135,12 @@
 			class="overflow-hidden rounded-xl border border-border bg-white p-2 transition hover:border-primary focus-visible:outline-2 focus-visible:outline-primary max-[480px]:p-1!"
 			aria-label="Enlarge PromptPay QR code"
 		>
-			<img
-				src={qr}
-				alt="PromptPay QR for {currency.format(amount!)}"
-				class="qr-square"
-			/>
+			<img src={qr} alt="PromptPay QR for {currency.format(amount!)}" class="qr-square" />
 		</button>
 		<div class="flex items-center justify-center gap-3">
-			<p class="m-0 text-base font-semibold tabular-nums text-foreground">{currency.format(amount!)}</p>
+			<p class="m-0 text-base font-semibold tabular-nums text-foreground">
+				{currency.format(amount!)}
+			</p>
 			<!-- QR downloads use a browser-created blob URL, not an application route. -->
 			<!-- eslint-disable svelte/no-navigation-without-resolve -->
 			<a

@@ -6,11 +6,15 @@ export async function POST({ cookies, platform, locals }) {
 	)
 		.bind(locals.user?.email, `User logged out.`, Math.floor(Date.now() / 1000))
 		.run(); */
-	auditLogStatement(platform?.env.AccountingDatabase, {
-		email: locals.user?.email ?? 'unknown',
-		action: `User logged out.`,
-		actorType: 'user'
-	}, platform?.ctx);
+	auditLogStatement(
+		platform?.env.AccountingDatabase,
+		{
+			email: locals.user?.email ?? 'unknown',
+			action: `User logged out.`,
+			actorType: 'user'
+		},
+		platform?.ctx
+	);
 
 	// await platform?.env.AccountingDatabase.prepare('UPDATE users');
 
