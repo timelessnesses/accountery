@@ -9,6 +9,41 @@
 		timeZone: 'Asia/Bangkok'
 	});
 	let { children, data } = $props();
+	import * as Sentry from '@sentry/sveltekit';
+	import { onMount } from 'svelte';
+
+	onMount(() => {
+		const forceReplay = new URLSearchParams(location.search).get('force-replay') === 'true';
+
+		Sentry.init({
+			dsn: 'https://2037a96608a3173376dbf3b8df7aa08d@o1362606.ingest.us.sentry.io/4512627240271872',
+
+			integrations: [
+				Sentry.browserTracingIntegration(),
+				Sentry.replayIntegration({
+					maskAllInputs: true,
+					blockAllMedia: true,
+					maskAllText: true
+				}),
+				Sentry.httpClientIntegration(),
+				Sentry.reportingObserverIntegration(),
+				Sentry.extraErrorDataIntegration(),
+				Sentry.contextLinesIntegration()
+			],
+
+			tracesSampleRate: 1.0,
+			replaysSessionSampleRate: forceReplay ? 1.0 : 0.1,
+			replaysOnErrorSampleRate: 1.0
+		});
+
+		if (data.user) {
+			Sentry.setUser({
+				admin: data.user.admin,
+				email: data.user.email,
+				name: data.user.name
+			});
+		}
+	})
 </script>
 
 <div class="grid h-dvh min-h-0 grid-rows-[minmax(0,1fr)_auto] bg-background text-foreground">
