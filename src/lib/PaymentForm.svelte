@@ -24,7 +24,7 @@
 	const target = $derived(selectedWeek?.status === 'exempt' ? nextDue : (selectedWeek ?? nextDue));
 
 	// Prefill amount with what's needed to clear the next due / selected week.
-	$effect(() => {
+	onMount(() => {
 		if (target && amount === null) {
 			amount = target.remaining;
 		}
@@ -50,7 +50,7 @@
 
 	async function submit(e: SubmitEvent) {
 		e.preventDefault();
-		if (!amount || amount <= 0) return;
+		if (!amount || !Number.isFinite(amount) || amount <= 0) return;
 		submitting = true;
 		try {
 			const form = new FormData();

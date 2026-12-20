@@ -6,6 +6,17 @@
 	import { validateAmount } from '$lib/promptpay';
 	let { amount, revision = '' }: { amount: number | null | undefined; revision?: string } =
 		$props();
+	
+	$effect(() => {
+		if (amount !== null && amount !== undefined) {
+			try {
+				validateAmount(amount);
+			} catch {
+				console.error('Invalid amount provided to PromptPayQr:', amount);
+			}
+		}
+	});
+
 	let qr = $state('');
 	let downloadable_qr = $state('');
 	let message = $state('');
@@ -128,7 +139,7 @@
 	aria-live="polite"
 	aria-busy={loading}
 >
-	{#if qr}
+	{#if qr && amount && Number.isFinite(amount) && amount > 0}
 		<button
 			type="button"
 			onclick={() => lightbox.open(qr, `PromptPay · ${currency.format(amount!)}`)}
