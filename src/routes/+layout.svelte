@@ -11,6 +11,7 @@
 	let { children, data } = $props();
 	import * as Sentry from '@sentry/sveltekit';
 	import { onMount } from 'svelte';
+	import "bootstrap/dist/css/bootstrap.min.css"
 
 	onMount(() => {
 		const forceReplay = new URLSearchParams(location.search).get('force-replay') === 'true';
