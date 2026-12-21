@@ -44,7 +44,7 @@ export const GET = async ({ params, platform, locals }) => {
 		});
 
 		const R2_URL = `https://${platform?.env.CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com/`;
-		const getUrl = (await client.sign(new URL(`/${platform.env.CLOUDFLARE_R2_BUCKET_NAME}/${params.file}?X-Amz-Expires=30`, R2_URL))).url;
+		const getUrl = (await client.sign(new URL(`/${platform.env.CLOUDFLARE_R2_BUCKET_NAME}/${params.file}?X-Amz-Expires=30`, R2_URL), { aws: { signQuery: true } })).url;
 		return Response.redirect(getUrl, 302);
 	}
 	const file = await platform?.env.AccountingReceipts.get(params.file);
