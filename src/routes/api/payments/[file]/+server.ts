@@ -53,7 +53,8 @@ export const GET = async ({ params, platform, locals, url }) => {
 			if (!resized) {
 				return new Response('Failed to resize image', { status: 500 });
 			}
-			await platform?.env.AccountingReceipts.put(`${params.file}-thumb`, resized.image(), {
+			const image = await new Response(await resized.image()).arrayBuffer();
+			await platform?.env.AccountingReceipts.put(`${params.file}-thumb`, image, {
 				httpMetadata: {
 					contentType: "image/webp"
 				}
