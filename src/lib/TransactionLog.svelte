@@ -133,6 +133,7 @@
 									src={(p.image as `/api/payments/${string}`) + '?thumb=1'}
 									alt="Bank slip thumbnail"
 									class="h-8 w-8 rounded object-cover"
+									loading="lazy"
 								/>
 								<span
 									class="text-xs font-medium text-muted-foreground group-hover/slip:text-primary"

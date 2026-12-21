@@ -45,7 +45,7 @@ export const GET = async ({ params, platform, locals, url }) => {
 				return new Response('Not Found', { status: 404 });
 			}
 			const resized = await platform?.env.CloudflareImageManipulator5000.input(originalFile.body)
-				.transform({ width: 300 })
+				.transform({ width: 50 })
 				.output({
 					format: 'image/webp',
 					quality: 80
