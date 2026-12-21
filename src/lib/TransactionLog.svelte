@@ -130,7 +130,7 @@
 								aria-label="View bank slip for {currency.format(p.amount)}"
 							>
 								<img
-									src={p.image as `/api/payments/${string}`}
+									src={(p.image as `/api/payments/${string}`) + '-thumb'}
 									alt="Bank slip thumbnail"
 									class="h-8 w-8 rounded object-cover"
 								/>

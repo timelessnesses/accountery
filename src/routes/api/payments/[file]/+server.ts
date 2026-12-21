@@ -2,7 +2,8 @@ import { auditLogStatement } from '$lib/server/auditLog.js';
 import type { Transaction } from '$lib/types/AccountingDatabaseTypes';
 import { AwsClient } from 'aws4fetch';
 
-export const GET = async ({ params, platform, locals }) => {
+export const GET = async ({ params, platform, locals, url }) => {
+	const requiresThumb = Boolean(url.searchParams.get("thumb"));
 	const target_user_slip = await platform?.env.AccountingDatabase.prepare(
 		`
 		SELECT * FROM transactions WHERE image = ? AND (? = 1 OR email = ?) LIMIT 1
@@ -36,6 +37,30 @@ export const GET = async ({ params, platform, locals }) => {
 		platform?.ctx
 	);
 
+	if (requiresThumb) {
+		const thumbExists = await platform?.env.AccountingReceipts.get(`${params.file}-thumb`);
+		if (!thumbExists) { 
+			const originalFile = await platform?.env.AccountingReceipts.get(params.file);
+			if (!originalFile) {
+				return new Response('Not Found', { status: 404 });
+			}
+			const resized = await platform?.env.CloudflareImageManipulator5000.input(originalFile.body)
+				.transform({ width: 300 })
+				.output({
+					format: 'image/webp',
+					quality: 80
+				});
+			if (!resized) {
+				return new Response('Failed to resize image', { status: 500 });
+			}
+			await platform?.env.AccountingReceipts.put(`${params.file}-thumb`, resized.image(), {
+				httpMetadata: {
+					contentType: "image/webp"
+				}
+			});
+		}
+	}
+
 	if (platform?.env.CLOUDFLARE_R2_ACCESS_KEY && platform?.env.CLOUDFLARE_R2_SECRET_KEY && platform?.env.CLOUDFLARE_R2_BUCKET_NAME) { 
 		const client = new AwsClient({
 			accessKeyId: platform?.env.CLOUDFLARE_R2_ACCESS_KEY,
@@ -44,14 +69,34 @@ export const GET = async ({ params, platform, locals }) => {
 		});
 
 		const R2_URL = `https://${platform?.env.CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com/`;
+		if (requiresThumb) {
+			const thumb = (await client.sign(new URL(`/${platform.env.CLOUDFLARE_R2_BUCKET_NAME}/${params.file}-thumb?X-Amz-Expires=30`, R2_URL), { aws: { signQuery: true } })).url;
+			return new Response(null, {
+				status: 302,
+				headers: {
+					'Location': thumb,
+					'Cache-Control': 'private, no-cache, no-store, must-revalidate',
+					'Referrer-Policy': 'no-referrer'
+				}
+			});
+		}
 		const getUrl = (await client.sign(new URL(`/${platform.env.CLOUDFLARE_R2_BUCKET_NAME}/${params.file}?X-Amz-Expires=30`, R2_URL), { aws: { signQuery: true } })).url;
-		return Response.redirect(getUrl, 302);
+		return new Response(null, {
+			status: 302,
+			headers: {
+				'Location': getUrl,
+				'Cache-Control': 'private, no-cache, no-store, must-revalidate',
+				'Referrer-Policy': 'no-referrer'
+			}
+		});
 	}
 	const file = await platform?.env.AccountingReceipts.get(params.file);
 	return new Response(file?.body, {
 		status: file ? 200 : 404,
 		headers: {
 			'Content-Type': file?.httpMetadata ? file.httpMetadata.contentType ?? 'application/octet-stream' : 'application/octet-stream',
+			'Cache-Control': 'private, no-cache, no-store, must-revalidate',
+			'Referrer-Policy': 'no-referrer'
 		}
 	});
 };
