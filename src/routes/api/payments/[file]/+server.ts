@@ -1,5 +1,6 @@
 import { auditLogStatement } from '$lib/server/auditLog.js';
 import type { Transaction } from '$lib/types/AccountingDatabaseTypes';
+import { AwsClient } from 'aws4fetch';
 
 export const GET = async ({ params, platform, locals }) => {
 	const target_user_slip = await platform?.env.AccountingDatabase.prepare(
@@ -15,7 +16,6 @@ export const GET = async ({ params, platform, locals }) => {
 	if (locals.user?.admin !== true && target_user_slip.email !== locals.user?.email) {
 		return new Response('Unauthorized', { status: 401 });
 	}
-	const file = await platform?.env.AccountingReceipts.get(params.file);
 	/* platform?.env.AccountingDatabase.prepare(
 			'INSERT INTO logs (email, action, timestamp) VALUES (?, ?, ?)'
 		)
@@ -29,17 +29,29 @@ export const GET = async ({ params, platform, locals }) => {
 		platform?.env.AccountingDatabase,
 		{
 			email: locals.user?.email ?? 'unknown',
-			action: `User ${locals.user?.email} requested payment slip image with key: ${params.file} And is the file exist: ${file !== null}`,
+			action: `User ${locals.user?.email} requested payment slip image with key: ${params.file} And is the file exist: ${(target_user_slip !== null)}`,
 			targets: [{ type: 'transaction', id: target_user_slip.id }],
 			actorType: 'user'
 		},
 		platform?.ctx
 	);
-	return new Response(file?.body ?? null, {
+
+	if (platform?.env.CLOUDFLARE_R2_ACCESS_KEY && platform?.env.CLOUDFLARE_R2_SECRET_KEY && platform?.env.CLOUDFLARE_R2_BUCKET_NAME) { 
+		const client = new AwsClient({
+			accessKeyId: platform?.env.CLOUDFLARE_R2_ACCESS_KEY,
+			secretAccessKey: platform?.env.CLOUDFLARE_R2_SECRET_KEY,
+			region: "auto"
+		});
+
+		const R2_URL = `https://${platform?.env.CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com/`;
+		const getUrl = (await client.sign(new URL(`/${platform.env.CLOUDFLARE_R2_BUCKET_NAME}/${params.file}?X-Amz-Expires=30`, R2_URL))).url;
+		return Response.redirect(getUrl, 302);
+	}
+	const file = await platform?.env.AccountingReceipts.get(params.file);
+	return new Response(file?.body, {
+		status: file ? 200 : 404,
 		headers: {
-			'Content-Type': 'image/webp',
-			'Cache-Control': 'private, no-store',
-			'X-Content-Type-Options': 'nosniff'
+			'Content-Type': file?.httpMetadata ? file.httpMetadata.contentType ?? 'application/octet-stream' : 'application/octet-stream',
 		}
 	});
 };
