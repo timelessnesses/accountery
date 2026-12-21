@@ -72,6 +72,9 @@
 		return matching.length ? [STATUS_CLASS[matching[0].status]] : [];
 	}
 
+	let renderedWeeks: AllocatedWeek[] | undefined = undefined;
+	let observer: ResizeObserver | undefined = undefined;
+	let frame = 0;
 	onMount(() => {
 		calendar = new Calendar(el, {
 			plugins: [dayGridPlugin, interactionPlugin],
@@ -98,12 +101,26 @@
 			}
 		});
 		calendar.render();
-		requestAnimationFrame(() => calendar?.updateSize());
+		observer = new ResizeObserver(([entry]) => {
+			if (!entry.contentRect.width) return;
+			cancelAnimationFrame(frame);
+			frame = requestAnimationFrame(() => {
+				calendar?.updateSize();
+			});
+		})
+		observer.observe(el);
+		renderedWeeks = weeks;
+
+		return () => {
+			observer?.disconnect();
+			cancelAnimationFrame(frame);
+			calendar?.destroy();
+		}
 	});
 
 	// Re-render when weeks change.
 	$effect(() => {
-		if (!calendar) return;
+		if (!calendar || weeks === renderedWeeks) return;
 		// touch weeks for reactivity
 		const list = weeks;
 		calendar.batchRendering(() => {
@@ -113,7 +130,9 @@
 		});
 	});
 
-	onDestroy(() => calendar?.destroy());
+	onDestroy(() => {
+		
+	});
 </script>
 
 <div
