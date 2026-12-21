@@ -38,7 +38,7 @@ export const GET = async ({ params, platform, locals, url }) => {
 	);
 
 	if (requiresThumb) {
-		const thumbExists = await platform?.env.AccountingReceipts.get(`${params.file}-thumb`);
+		const thumbExists = await platform?.env.AccountingReceipts.head(`${params.file}-thumb`);
 		if (!thumbExists) { 
 			const originalFile = await platform?.env.AccountingReceipts.get(params.file);
 			if (!originalFile) {
@@ -90,7 +90,7 @@ export const GET = async ({ params, platform, locals, url }) => {
 			}
 		});
 	}
-	const file = await platform?.env.AccountingReceipts.get(params.file);
+	const file = requiresThumb ? await platform?.env.AccountingReceipts.get(`${params.file}-thumb`) : await platform?.env.AccountingReceipts.get(params.file);
 	return new Response(file?.body, {
 		status: file ? 200 : 404,
 		headers: {
