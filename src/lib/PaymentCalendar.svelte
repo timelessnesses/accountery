@@ -1,8 +1,13 @@
 <script lang="ts">
-	import { onMount, onDestroy } from 'svelte';
-	import { Calendar } from '@fullcalendar/core';
-	import dayGridPlugin from '@fullcalendar/daygrid';
-	import interactionPlugin from '@fullcalendar/interaction';
+	import { onMount } from 'svelte';
+	import { Calendar, type CalendarOptions } from 'fullcalendar';
+	import dayGridPlugin from 'fullcalendar/daygrid';
+	import interactionPlugin from 'fullcalendar/interaction';
+	import themePlugin from 'fullcalendar/themes/classic';
+	import 'fullcalendar/skeleton.css';
+	import 'fullcalendar/themes/classic/theme.css';
+	import 'fullcalendar/themes/classic/palette.css';
+	import './fuck.css';
 	import { addDays, currency, toISODate, type AllocatedWeek } from './payments.svelte';
 
 	let {
@@ -20,118 +25,106 @@
 	let el: HTMLDivElement;
 	let calendar = $state.raw<Calendar>();
 
-	const STATUS_CLASS: Record<AllocatedWeek['status'], string> = {
-		paid: 'week-paid',
-		partial: 'week-partial',
-		unpaid: 'week-unpaid',
-		waiting_approval: 'week-waiting-approval',
-		exempt: 'week-exempt'
+	// Higher priority wins when ranges overlap.
+	const STATUS = {
+		exempt: { priority: -1, className: 'week-exempt', color: 'var(--color-muted)' },
+		paid: { priority: 0, className: 'week-paid', color: 'var(--color-success)' },
+		waiting_approval: { priority: 1, className: 'week-waiting-approval', color: 'var(--color-info)' },
+		partial: { priority: 2, className: 'week-partial', color: 'var(--color-warning)' },
+		unpaid: { priority: 3, className: 'week-unpaid', color: 'var(--color-danger)' }
+	} satisfies Record<AllocatedWeek['status'], object>;
+
+	const CLASSES = {
+		className: 'cal-root',
+		toolbarClass: 'cal-toolbar',
+		toolbarSectionClass: 'cal-section',
+		toolbarTitleClass: 'cal-title',
+		buttonClass: 'cal-button',
+		dayHeaderInnerClass: 'cal-day-header',
+		dayCellTopInnerClass: 'cal-day-number',
+		eventClass: 'cal-event',
+		eventInnerClass: 'cal-event-inner',
+		eventTitleClass: 'cal-event-title'
 	};
 
-	const STATUS_COLOR: Record<AllocatedWeek['status'], string> = {
-		paid: 'var(--color-success)',
-		partial: 'var(--color-warning)',
-		unpaid: 'var(--color-danger)',
-		waiting_approval: 'var(--color-info)',
-		exempt: 'var(--color-muted)'
-	};
-
-	function buildEvents(list: AllocatedWeek[]) {
-		return list.map((w) => {
-			const title =
-				titleFormat?.(w) ??
-				(w.status === 'exempt'
-					? 'Exempt · no payment due'
-					: w.status === 'paid'
-						? `Paid · ${currency.format(w.cost)}`
-						: w.status === 'partial'
-							? `Partial · ${currency.format(w.allocated)} / ${currency.format(w.cost)}`
-							: w.status === 'waiting_approval'
-								? `Waiting approval (${currency.format(w.pendingAllocated)}) · ${currency.format(w.allocated)} + ${currency.format(w.pendingAllocated)} / ${currency.format(w.cost)}`
-								: `Unpaid · ${currency.format(w.cost)}`);
-			return {
-				id: w.id,
-				start: w.dayStart,
-				// FullCalendar uses an exclusive end for all-day events.
-				end: addDays(w.dayEnd, 1),
-				allDay: true,
-				title,
-				backgroundColor: STATUS_COLOR[w.status],
-				borderColor: STATUS_COLOR[w.status],
-				textColor: w.status === 'exempt' ? 'var(--color-foreground)' : '#fff',
-				extendedProps: { week: w }
-			};
-		});
+	function defaultTitle(w: AllocatedWeek) {
+		const cost = currency.format(w.cost);
+		const allocated = currency.format(w.allocated);
+		switch (w.status) {
+			case 'exempt':
+				return 'Exempt · no payment due';
+			case 'paid':
+				return `Paid · ${cost}`;
+			case 'partial':
+				return `Partial · ${allocated} / ${cost}`;
+			case 'waiting_approval': {
+				const pending = currency.format(w.pendingAllocated);
+				return `Waiting approval (${pending}) · ${allocated} + ${pending} / ${cost}`;
+			}
+			default:
+				return `Unpaid · ${cost}`;
+		}
 	}
 
-	// For overlapping ranges, show the most urgent payment status on the day.
-	function dayClass(list: AllocatedWeek[], iso: string) {
-		const priority = { exempt: -1, paid: 0, waiting_approval: 1, partial: 2, unpaid: 3 };
-		const matching = list.filter((w) => w.dayStart <= iso && iso <= w.dayEnd);
-		matching.sort((a, b) => priority[b.status] - priority[a.status]);
-		return matching.length ? [STATUS_CLASS[matching[0].status]] : [];
-	}
+	const buildEvents = (list: AllocatedWeek[]) =>
+		list.map((w) => ({
+			id: w.id,
+			start: w.dayStart,
+			// FullCalendar uses an exclusive end for all-day events.
+			end: addDays(w.dayEnd, 1),
+			allDay: true,
+			title: titleFormat?.(w) ?? defaultTitle(w),
+			color: STATUS[w.status].color,
+			contrastColor: w.status === 'exempt' ? 'var(--color-foreground)' : '#fff',
+			extendedProps: { week: w }
+		}));
 
-	let renderedWeeks: AllocatedWeek[] | undefined = undefined;
-	let observer: ResizeObserver | undefined = undefined;
-	let frame = 0;
+	const cellClass =
+		(list: AllocatedWeek[]): CalendarOptions['dayCellClass'] =>
+		({ date, isToday }) => {
+			const iso = toISODate(date);
+			const [top] = list
+				.filter((w) => w.dayStart <= iso && iso <= w.dayEnd)
+				.sort((a, b) => STATUS[b.status].priority - STATUS[a.status].priority);
+			return ['cal-day', isToday && 'cal-today', top && STATUS[top.status].className]
+				.filter(Boolean)
+				.join(' ');
+		};
+
+	let renderedWeeks: AllocatedWeek[] | undefined;
+
 	onMount(() => {
 		calendar = new Calendar(el, {
-			plugins: [dayGridPlugin, interactionPlugin],
+			...CLASSES,
+			plugins: [themePlugin, dayGridPlugin, interactionPlugin],
 			initialView: 'dayGridMonth',
 			height: fitContent ? 'auto' : '100%',
 			expandRows: !fitContent,
 			firstDay: 0,
-			headerToolbar: {
-				left: 'prev,next today',
-				center: 'title',
-				right: ''
-			},
+			headerToolbar: { left: 'prev,next today', center: 'title', right: '' },
 			events: buildEvents(weeks),
+			dayCellClass: cellClass(weeks),
 			eventDidMount: ({ el, event }) => {
 				el.title = event.title;
 			},
-			dayCellClassNames: (arg) => {
-				const iso = toISODate(arg.date);
-				return dayClass(weeks, iso);
-			},
-			eventClick: (info) => {
-				const week = info.event.extendedProps.week as AllocatedWeek;
-				onselect?.(week);
-			}
+			eventClick: (info) => onselect?.(info.event.extendedProps.week as AllocatedWeek)
 		});
 		calendar.render();
-		observer = new ResizeObserver(([entry]) => {
-			if (!entry.contentRect.width) return;
-			cancelAnimationFrame(frame);
-			frame = requestAnimationFrame(() => {
-				calendar?.updateSize();
-			});
-		})
-		observer.observe(el);
 		renderedWeeks = weeks;
 
-		return () => {
-			observer?.disconnect();
-			cancelAnimationFrame(frame);
-			calendar?.destroy();
-		}
+		return () => calendar?.destroy();
 	});
 
 	// Re-render when weeks change.
 	$effect(() => {
-		if (!calendar || weeks === renderedWeeks) return;
-		// touch weeks for reactivity
 		const list = weeks;
+		if (!calendar || list === renderedWeeks) return;
+		renderedWeeks = list;
 		calendar.batchRendering(() => {
-			calendar!.getEventSources().forEach((source) => source.remove());
+			calendar!.removeAllEventSources();
 			calendar!.addEventSource(buildEvents(list));
-			calendar!.setOption('dayCellClassNames', (arg) => dayClass(list, toISODate(arg.date)));
+			calendar!.setOption('dayCellClass', cellClass(list));
 		});
-	});
-
-	onDestroy(() => {
-		
 	});
 </script>
 
@@ -141,36 +134,3 @@
 	class:h-full={!fitContent}
 	class:fit-content={fitContent}
 ></div>
-
-<style>
-	.fit-content :global(.fc-toolbar) {
-		flex-wrap: wrap;
-		gap: 0.75rem;
-	}
-	.fit-content :global(.fc-toolbar-chunk:empty) {
-		display: none;
-	}
-	.fit-content :global(.fc-daygrid-day-frame) {
-		min-height: 5.5rem;
-	}
-	.fit-content :global(.fc-event-title) {
-		white-space: normal;
-		overflow-wrap: anywhere;
-	}
-	.fit-content :global(.fc-event-main-frame) {
-		display: block;
-	}
-	.fit-content :global(.fc-daygrid-event) {
-		padding: 0.3rem 0.4rem;
-		line-height: 1.45;
-	}
-	@media (max-width: 480px) {
-		.fit-content :global(.fc-toolbar-title) {
-			font-size: 1rem;
-		}
-		.fit-content :global(.fc-button) {
-			padding: 0.3rem 0.45rem;
-			font-size: 0.8rem;
-		}
-	}
-</style>
