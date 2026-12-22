@@ -65,6 +65,7 @@
 		theme = theme === 'dark' ? 'light' : 'dark';
 		localStorage.setItem('theme', theme);
 		document.documentElement.classList.toggle('dark', theme === 'dark');
+		document.documentElement.dataset.colorScheme = isDark ? 'dark' : 'light';
 	}
 	let theme = $state('light');
 

@@ -93,3 +93,10 @@
 	.fit-content .cal-title { font-size: 1rem !important; }
 	.fit-content .cal-button { padding: 0.3rem 0.45rem !important; font-size: 0.8rem; }
 }
+
+.cal-root .cal-day:not(.week-paid, .week-partial, .week-unpaid, .week-waiting-approval, .week-exempt, .cal-today) {
+	background-color: var(--color-card) !important;
+}
+.cal-root [role='columnheader'] {
+	background-color: var(--color-card) !important;
+}
