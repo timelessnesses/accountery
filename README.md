@@ -16,6 +16,8 @@ The main Worker also runs the scheduled jobs; no separate cron Worker is require
 - Cloudflare Worker instance for the main app
 - R1 storage for slip images
 - D2 database for storing students and their obligations
+- Cloudflare's secret store for the worker so it can have the JWT secret
+- Cloudflare Images for resizing for thumbnails and reading raw colors
 - Google Cloud project with OAuth2 client credentials set up
 - SlipOK API key (optional, for slip image verification)
 - Google Emails
@@ -44,6 +46,11 @@ AUTHENTICATION_METHOD=
 VAPID_PUBLIC_KEY=
 VAPID_PRIVATE_KEY=
 RESEND_API_KEY=
+
+CLOUDFLARE_R2_ACCESS_KEY=
+CLOUDFLARE_R2_SECRET_KEY=
+CLOUDFLARE_R2_BUCKET_NAME=
+CLOUDFLARE_ACCOUNT_ID=
 ```
 
 - `GOOGLE_OAUTH_CLIENT_SECRET`: Google OAuth client secret (Required)
@@ -56,6 +63,7 @@ RESEND_API_KEY=
 - `AUTHENTICATION_METHOD`: How server would identify user logging in using either JSON Web Token (JWT) or session token (SESSION). Trade off is for JWT you can't revoke the key, and role reflection will not be updated until next login, for SESSION it's extra database hops but you can revoke the key and role reflection will be updated immediately. Default is JWT.
 - `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`: Web Push keys for subscribed devices.
 - `RESEND_API_KEY`: Resend API key for notification emails sent from `accountery@timelessnesses.me`. This sender's domain must be verified in Resend.
+- `CLOUDFLARE_R2*` and `CLOUDFLARE_ACCOUNT_ID` is optional but for sending user presigned URL for slip to access instead of worker directly streaming it.
 
 ### Login as Student setup
 
