@@ -1,14 +1,14 @@
 # accountery
 
 accountery is a simple "weekly obligations" tracker thingy for my faculty. This entire repository uses Cloudflare infrastructure stack. Meaning you need to have a Cloudflare account and a Cloudflare Worker instance running for the main app paired with R1 storage for slip images and D2 database for storing students and their obligations.  
-The main Worker also runs the scheduled jobs; no separate cron Worker is required.
+The main Worker also runs the scheduled jobs; no separate cron Worker is required. But that's the thing, entire infra is dependent on Cloudflare
 
 ## Features
 
 - Google OAuth2 (Google Sign-In or GSI) for authentication (with domain restriction)
 - Student ID whitelisting (admin can import students from CSV or XLSX file)
 - Automatic weekly obligations creator (scheduled in the main Worker)
-- Slip image verification using SlipOK API (optional)
+- Slip image verification using SlipOK API (optional) or verify via slip's unique identifiers in the QRCode
 
 ## Requirements
 
@@ -18,7 +18,7 @@ The main Worker also runs the scheduled jobs; no separate cron Worker is require
 - D2 database for storing students and their obligations
 - Google Cloud project with OAuth2 client credentials set up
 - SlipOK API key (optional, for slip image verification)
-- Google Workspace for the organization
+- Google Emails
 
 ## Setup
 
